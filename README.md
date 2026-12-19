@@ -2,7 +2,7 @@
 
 ApniMarket is a full-stack shopping app built with MongoDB, Express, React and Node.js. Shoppers can browse a catalogue, inspect product details and add products to their cart. The admin interface includes a form for adding products with a price, category, image and available quantity.
 
-**Author** • Amit Kumar  
+**Author** • Dilshad  
 **Status** • In development
 
 ## How the cart works
