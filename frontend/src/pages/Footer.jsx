@@ -8,3 +8,6 @@ export default function Footer() {
        </footer>
   )
 }
+
+
+//added something
