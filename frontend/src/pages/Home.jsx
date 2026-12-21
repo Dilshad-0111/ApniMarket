@@ -1,43 +1,63 @@
 
 import React from "react";
-
+import API from "../api";
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 export default function Home() {
+const [cartMessage, setCartMessage] = useState('')
+const [adding, setAdding] = useState(null)
+const [product, setProduct] = useState([])
 
-  const featuredProducts = [
-    {
-      id: 1,
-      name: "Dell Inspiron 15",
-      price: "₹55,000",
-      category: "Laptop",
-      image:
-        "https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=800",
-    },
-    {
-      id: 2,
-      name: "Apple MacBook Air",
-      price: "₹89,900",
-      category: "Laptop",
-      image:
-        "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800",
-    },
-    {
-      id: 3,
-      name: "Samsung Galaxy Book",
-      price: "₹79,999",
-      category: "Laptop",
-      image:
-        "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?w=800",
-    },
-    {
-      id: 4,
-      name: "ASUS ROG Gaming Laptop",
-      price: "₹99,999",
-      category: "Gaming",
-      image:
-        "https://images.unsplash.com/photo-1593640495253-23196b27a87f?w=800",
-    },
-  ];
+  console.log(product)
 
+  useEffect(()=>{
+      fetchProducts()
+  },[])
+
+  // const available = product.isActive === true && inStock
+  // let buttonLabel = 'Add to cart'
+
+  const fetchProducts =async()=>{
+       const data=await API.get('/product');
+      //  console.log(data.data.products)
+       setProduct(data.data.products)
+  }
+
+   //add to cart
+ async function handleAddToCart(product) {
+
+  if (
+    adding ||
+    !product.isActive ||
+    product.quantity < 1
+  ) return
+
+  setAdding(product._id)
+  setCartMessage('')
+
+  try {
+
+    await API.post('/cart/items', {
+      productId: product._id
+    })
+
+    setCartMessage(`${product.name} added to cart.`)
+
+  } catch (error) {
+
+    setCartMessage(
+      error.response?.status === 401
+        ? 'Please login first.'
+        : error.response?.data?.message ||
+          'Could not add product.'
+    )
+
+  } finally {
+
+    setAdding(null)
+
+  }
+}
   return (
     <div className="bg-gray-400 min-h-screen">
 
@@ -105,7 +125,7 @@ export default function Home() {
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-          {featuredProducts.map((product) => (
+          {product.slice(0, 4).map((product) => (
 
             <div
               key={product.id}
@@ -118,7 +138,7 @@ export default function Home() {
               <div className="bg-gray-100 p-5">
 
                 <img
-                  src={product.image}
+                  src={product.image[0]?.url}
                   alt={product.name}
                   className="w-full h-52 object-contain"
                 />
@@ -141,13 +161,34 @@ export default function Home() {
                   {product.price}
                 </p>
 
-                <button
-                  className="w-full mt-4 bg-gray-900 text-white
-                             py-2.5 rounded-lg font-semibold
-                             hover:bg-blue-600 transition duration-300"
-                >
-                  Add to Cart
-                </button>
+              <button
+  type="button"
+
+  disabled={
+    !product.isActive ||
+    product.quantity < 1 ||
+    adding === product._id
+  }
+
+  onClick={() => handleAddToCart(product)}
+
+  className="mt-5 w-full rounded-xl
+             bg-blue-700 px-5 py-3
+             font-semibold text-white
+             hover:bg-blue-800
+             disabled:cursor-not-allowed
+             disabled:bg-slate-200
+             disabled:text-slate-600"
+>
+  {adding === product._id
+    ? 'Adding...'
+    : !product.isActive
+    ? 'Unavailable'
+    : product.quantity < 1
+    ? 'Out of Stock'
+    : 'Add to Cart'}
+</button>
+                 
 
               </div>
 
